@@ -1,4 +1,4 @@
-Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged
+# Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged
 
 Applies to: Harvester v1.10.0 (Kube-OVN v1.17.0)
 
@@ -9,7 +9,7 @@ This issue affects:
     Pure Underlay Networking
     External networks of the VPC NAT Gateway, the VPC Egress Gateway, and BGP
 
-Before You Begin
+## Before You Begin
 
 Run the commands on this page from a Harvester node that has kubectl access to the cluster.
 
@@ -19,7 +19,7 @@ To check that the command finds the leader pod, run the following command. It sh
 
 kubectl -n kube-system get pods -l app=ovn-central,ovn-nb-leader=true
 
-Issue Details
+## Issue Details
 
 GitHub issue: #12438
 
@@ -34,21 +34,22 @@ Cause: Kube-OVN v1.17.0 uses OVN 26.03, which reads the VLAN tag of a localnet p
 Workaround
 
 Set tag_request on the localnet port of each VLAN subnet. Replace <subnet-name> with the name of the Kube-OVN subnet and <vlan-id> with its VLAN ID.
-
+```
 kubectl -n kube-system exec $(kubectl -n kube-system get pods -l app=ovn-central,ovn-nb-leader=true -o name) -- ovn-nbctl set logical_switch_port localnet.<subnet-name> tag_request=<vlan-id>
-
+```
 Example for the subnet subnetexternal on VLAN 2017:
-
+```
 kubectl -n kube-system exec $(kubectl -n kube-system get pods -l app=ovn-central,ovn-nb-leader=true -o name) -- ovn-nbctl set logical_switch_port localnet.subnetexternal tag_request=2017
-
+```
 To check the result, run the following command. The tag_request field of each localnet port should show its VLAN ID.
-
+```
 kubectl -n kube-system exec $(kubectl -n kube-system get pods -l app=ovn-central,ovn-nb-leader=true -o name) -- ovn-nbctl --columns=name,tag,tag_request find logical_switch_port type=localnet
-
+```
 After you set the tag, restart the affected VMs and gateway pods.
 
 You need to apply it only once for each VLAN subnet. The value is stored in the OVN NB database, so it persists when nodes reboot.
-caution
+
+### caution
 
     You must repeat this workaround for every VLAN subnet that you create or re-create.
     If you change the id of a VLAN, you must update tag_request manually. If you do not, the traffic stays on the old VLAN.
