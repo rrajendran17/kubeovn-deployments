@@ -18,7 +18,7 @@ kubectl -n kube-system get pods -l app=ovn-central,ovn-nb-leader=true
 
 ## Issue Details
 
-**GitHub issue:** [kube-ovn#12438](https://github.com/kubeovn/kube-ovn/issues/12438)
+**GitHub issue:** [harvester#12438]([(https://github.com/harvester/harvester/issues/12438)])
 
 ### Symptoms
 
