@@ -4,11 +4,6 @@
 
 In Harvester v1.10.0, traffic on Kube-OVN subnets that use a VLAN of a provider network leaves the node without a VLAN tag. You must apply the workaround described on this page after creating each VLAN (underlay) subnet.
 
-This issue affects:
-
-- [Pure Underlay Networking](pure-underlay-networking.md)
-- External networks used by [VPC NAT Gateway](kubeovn-vpc-nat-gateway.md), [VPC Egress Gateway](kubeovn-vpc-egress-gateway.md), and [BGP](kubeovn-bgp.md).
-
 ## Before You Begin
 
 Run the commands on a Harvester node that has `kubectl` access to the cluster.
